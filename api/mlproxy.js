@@ -1,39 +1,39 @@
-const axios = require("axios");
-
-module.exports = async (req, res) => {
-  // cuma boleh POST
+export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, message: "method not allowed" });
-  }
-
-  const { role_id, zone_id } = req.body;
-
-  if (!role_id || !zone_id) {
-    return res.status(400).json({ ok: false, message: "missing role_id / zone_id" });
+    return res.status(200).json({
+      ok: true,
+      msg: "ready"
+    });
   }
 
   try {
-    const response = await axios.post(
+    const { role_id, zone_id } = req.body || {};
+
+    if (!role_id || !zone_id) {
+      return res.status(400).json({
+        error: "missing role_id or zone_id"
+      });
+    }
+
+    const response = await fetch(
       "https://mlchecker.my.id/api/v1/secure-bind-x89A2k",
       {
-        role_id,
-        zone_id
-      },
-      {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Device-ID": "b0f4659528f092cf622cb78ec3bb5096",
-          "User-Agent": "Mozilla/5.0"
-        }
+          "X-Device-ID": "b0f4659528f092cf622cb78ec3bb5096"
+        },
+        body: JSON.stringify({ role_id, zone_id })
       }
     );
 
-    res.status(200).json(response.data);
+    const data = await response.json();
+
+    res.status(200).json(data);
 
   } catch (err) {
     res.status(500).json({
-      ok: false,
-      error: err.response?.data || err.message
+      error: err.message
     });
   }
-};
+}
