@@ -1,6 +1,9 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({
+      ok: true,
+      msg: "mlproxy ready"
+    });
   }
 
   try {
@@ -13,27 +16,27 @@ export default async function handler(req, res) {
         headers: {
           "Content-Type": "application/json",
           "X-Device-ID": "b0f4659528f092cf622cb78ec3bb5096",
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
-          "Accept": "application/json, text/plain, */*",
-          "Origin": "https://mlchecker.my.id",
-          "Referer": "https://mlchecker.my.id/"
+          "User-Agent": "Mozilla/5.0"
         },
         body: JSON.stringify({ role_id, zone_id })
       }
     );
 
     const text = await response.text();
-    if (text.startsWith("<!DOCTYPE")) {
-      return res.status(403).json({
-        error: "blocked by cloudflare",
-        hint: "ip vercel keblok"
+
+    try {
+      const json = JSON.parse(text);
+      return res.status(200).json(json);
+    } catch {
+      return res.status(500).json({
+        error: "Target returned HTML (likely Cloudflare block)",
+        preview: text.substring(0, 200)
       });
     }
 
-    res.status(200).send(text);
-
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
-    }
+}
